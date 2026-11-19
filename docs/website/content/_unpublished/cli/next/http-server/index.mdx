@@ -576,8 +576,9 @@ too, so a model's verdict alone agrees with its verdict in a set.
 
 `models` carries each entry's engine fit result, in request order: its own `status`, one row per
 device the load uses (the host last), and its `stats`: the context size and GPU layers for a
-llama.cpp load with a verdict, empty otherwise. A row's `id` is the PCI bus ID
-where the backend reports one, so the same GPU matches across engines.
+llama.cpp load with a verdict, empty otherwise. An `unknown` entry carries a `reason` saying why
+it has no verdict. A row's `id` is the PCI bus ID where the backend reports one, so the same GPU
+matches across engines.
 
 ```bash
 curl -sS http://localhost:11435/qvac/v1/models/fit \
