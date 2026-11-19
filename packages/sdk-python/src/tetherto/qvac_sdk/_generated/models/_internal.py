@@ -2439,7 +2439,10 @@ class BatchCompletionStreamRequestPromptsItemHistoryItem(GeneratedBaseModel):
     ] = None
     attachments: Annotated[
         list[BatchCompletionStreamRequestPromptsItemHistoryItemAttachmentsItem] | None,
-        Field(description="Optional file attachments for multimodal models."),
+        Field(
+            deprecated=True,
+            description="Deprecated. Pass media as ordered `content` parts instead: `[{ type: 'text', text }, { type: 'media', path }]`. Attachments are sent before the text, so the model cannot tell which image the text refers to.",
+        ),
     ] = None
     tool_calls: Annotated[
         list[BatchCompletionStreamRequestPromptsItemHistoryItemToolCallsItem] | None,
@@ -4505,7 +4508,10 @@ class CompletionOrchestrateRequestHistoryItem(GeneratedBaseModel):
     ] = None
     attachments: Annotated[
         list[CompletionOrchestrateRequestHistoryItemAttachmentsItem] | None,
-        Field(description="Optional file attachments for multimodal models."),
+        Field(
+            deprecated=True,
+            description="Deprecated. Pass media as ordered `content` parts instead: `[{ type: 'text', text }, { type: 'media', path }]`. Attachments are sent before the text, so the model cannot tell which image the text refers to.",
+        ),
     ] = None
     tool_calls: Annotated[
         list[CompletionOrchestrateRequestHistoryItemToolCallsItem] | None,
@@ -5247,7 +5253,10 @@ class CompletionStreamRequestHistoryItem(GeneratedBaseModel):
     ] = None
     attachments: Annotated[
         list[CompletionStreamRequestHistoryItemAttachmentsItem] | None,
-        Field(description="Optional file attachments for multimodal models."),
+        Field(
+            deprecated=True,
+            description="Deprecated. Pass media as ordered `content` parts instead: `[{ type: 'text', text }, { type: 'media', path }]`. Attachments are sent before the text, so the model cannot tell which image the text refers to.",
+        ),
     ] = None
     tool_calls: Annotated[
         list[CompletionStreamRequestHistoryItemToolCallsItem] | None,
@@ -14561,7 +14570,7 @@ class LoadModelSrcRequestParakeetTranscriptionModelConfig(GeneratedBaseModel):
         int | None,
         Field(
             alias="streamingChunkMs",
-            description="Streaming chunk cadence in ms. Defaults to 320 for Nemotron and 2000 for existing models. Nemotron supports 80, 160, 320, 560, or 1120.",
+            description="Streaming decode window in ms. Omit to use the model default. Offline TDT push streams, including Parakeet TDT v3, default to 30000 and require at least 30000. Full TranscribePsy EU defaults to 2000. Nemotron defaults to 320 and supports 80, 160, 320, 560, or 1120.",
             gt=0,
             le=9007199254740991,
         ),

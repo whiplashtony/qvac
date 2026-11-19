@@ -6,6 +6,7 @@ import { historyMessageSchema } from '@/schemas'
 import { AttachmentNotFoundError } from '@/errors/index'
 import { transformMessages } from '@/plugins/builtin/llamacpp-completion/ops/completion-stream'
 import { generateCacheKey } from '@/plugins/ops/kv-cache-utils'
+import { getEngineLogger } from '@/logging/index'
 
 // A user turn may interleave text and images as ordered content parts. The
 // addon renders each media part as a marker at its position, so one turn keeps
@@ -113,6 +114,40 @@ test('transformMessages: a missing media part path is an AttachmentNotFoundError
     refusal = error
   }
   t.ok(refusal instanceof AttachmentNotFoundError, 'the caller gets the typed attachment error')
+})
+
+test('transformMessages: attachments still work and warn once per prompt', (t) => {
+  const logger = getEngineLogger()
+  const originalWarn = logger.warn
+  const warnings: string[] = []
+  logger.warn = (...args: unknown[]) => {
+    warnings.push(args.map(String).join(' '))
+  }
+  try {
+    withImages(({ a, b }) => {
+      const prompt = transformMessages([
+        { role: 'user', content: 'first', attachments: [{ path: a }] },
+        { role: 'assistant', content: 'ok' },
+        { role: 'user', content: 'second', attachments: [{ path: b }] }
+      ])
+      t.alike(
+        prompt.map((message) => message.content),
+        [a, 'first', 'ok', b, 'second'],
+        'each attachment is still sent before its text'
+      )
+    })
+    t.is(
+      warnings.filter((w) => w.includes('`attachments` is deprecated')).length,
+      1,
+      'two attachment turns warn once'
+    )
+
+    warnings.length = 0
+    transformMessages([{ role: 'user', content: [{ type: 'text', text: 'parts only' }] }])
+    t.is(warnings.length, 0, 'ordered parts do not warn')
+  } finally {
+    logger.warn = originalWarn
+  }
 })
 
 test('generateCacheKey: part order and attachment order produce different keys', (t) => {
