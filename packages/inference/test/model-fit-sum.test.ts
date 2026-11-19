@@ -29,10 +29,26 @@ function fits(...devices: AddonFitDevice[]): ModelAnswer {
   return { status: 'fits', devices }
 }
 
-test('a single model keeps its addon verdict, however close to free memory', (t) => {
-  t.is(combineFits([fits(gpu('0000:01:00.0', 15, 16), host(1, 32))]).verdict, 'fits')
+test('a single model is judged against its pools like a set', (t) => {
+  t.is(combineFits([fits(gpu('0000:01:00.0', 8, 16), host(1, 32))]).verdict, 'fits')
+  t.is(
+    combineFits([fits(gpu('0000:01:00.0', 15, 16), host(1, 32))]).verdict,
+    'does-not-fit',
+    '15 GiB is over 90% of 16'
+  )
   t.is(combineFits([{ status: 'does-not-fit', devices: [host(1, 32)] }]).verdict, 'does-not-fit')
   t.is(combineFits([{ status: 'unknown', devices: [] }]).verdict, 'unknown')
+})
+
+test('a model whose Metal and CPU rows each fit can overflow the host pool they share', (t) => {
+  const alone = fits(gpu('MTL0', 16.5, 17.7, true), host(2.7, 19))
+  t.is(combineFits([alone]).verdict, 'does-not-fit', '19.2 GiB is over 90% of 17.7')
+})
+
+test('a model that overflows a pool alone gets the verdict of any set holding it', (t) => {
+  const overflowing = fits(gpu('MTL0', 16.5, 17.7, true), host(2.7, 19))
+  const small = fits(gpu('MTL0', 0.7, 17.7, true), host(0.2, 19))
+  t.is(combineFits([overflowing]).verdict, combineFits([overflowing, small]).verdict)
 })
 
 test('a set that stays within 90% of every pool fits', (t) => {

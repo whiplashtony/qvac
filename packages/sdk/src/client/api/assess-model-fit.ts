@@ -29,7 +29,9 @@ function withModelType(candidate: AssessModelFitInput['models'][number]) {
  *
  * Each model's engine fitter runs against the registry's weightless description
  * of the model, or the model itself when it is on disk. The memory each load
- * takes is summed per device and compared against what is free.
+ * takes is summed per memory pool and compared against what is free. One model
+ * is judged the same way as several, so its verdict alone agrees with its
+ * verdict as part of a set.
  *
  * `unknown` is the answer for a load that would start but cannot be sized: an
  * engine with no fitter, a load the fitter cannot project, a model with no

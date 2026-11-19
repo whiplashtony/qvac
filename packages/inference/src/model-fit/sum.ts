@@ -31,12 +31,13 @@ function lowest(figures: readonly number[]): number | undefined {
  * A device joins the pool of its `id`, or the host pool when `unified`. A
  * pool's free and total memory are the lowest figures reported for it.
  *
- * A single model's verdict is its addon's own, which applies the engine's
- * margin. A set does not fit when any pool takes more than
- * `USABLE_SHARE` of its free memory or any model does not fit alone. Usage
- * known so far is a lower bound, so either holds whatever the unknown models
- * add. Otherwise the set is `unknown` when any model is unknown or any pool has
- * no free figure.
+ * One model is judged as a set of one, so its verdict alone and as part of a
+ * set agree. A set does not fit when any pool takes more than `USABLE_SHARE`
+ * of its free memory or any model's addon says it does not fit. An addon
+ * judges each device apart, so only the pools see a Metal GPU and the CPU
+ * drawing on the same memory. Usage known so far is a lower bound, so either
+ * holds whatever the unknown models add. Otherwise the set is `unknown` when
+ * any model is unknown or any pool has no free figure.
  */
 export function combineFits(models: readonly ModelAnswer[]): CombinedFit {
   const totals = new Map<string, { usedBytes: number; free: number[]; total: number[] }>()
@@ -63,9 +64,6 @@ export function combineFits(models: readonly ModelAnswer[]): CombinedFit {
       ...(totalBytes !== undefined && { totalBytes })
     }
   })
-
-  const [only] = models
-  if (models.length === 1 && only !== undefined) return { verdict: only.status, pools }
 
   const over = pools.some(
     (pool) => pool.freeBytes !== undefined && pool.usedBytes > pool.freeBytes * USABLE_SHARE

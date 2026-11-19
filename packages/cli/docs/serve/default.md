@@ -361,9 +361,9 @@ load that `loadModel` would refuse fails the request.
 
 `pools` gives each memory pool the verdict was judged on, with what the set takes from it and the
 lowest free and total figures reported for it. Every device that shares the host's memory joins
-the `host` pool; a GPU with its own memory is a pool of its own, keyed by its `id`. A single model's
-`verdict` is its own `status`. A set of models does not fit when any pool would use more than 90%
-of its free memory.
+the `host` pool; a GPU with its own memory is a pool of its own, keyed by its `id`. The models do
+not fit when any pool would use more than 90% of its free memory, which holds for a single model
+too, so a model's verdict alone agrees with its verdict in a set.
 
 `models` carries each entry's engine fit result, in request order: its own `status`, one row per
 device the load uses (the host last), and its `stats`: the context size and GPU layers for a

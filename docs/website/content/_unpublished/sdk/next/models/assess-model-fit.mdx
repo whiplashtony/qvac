@@ -62,13 +62,15 @@ Two fit-only fields describe a workload the load itself does not carry: `transcr
 
 ### `verdict`
 
-The verdict for every model loaded together. For a single model it is that model's `status`, with the engine's own margin applied by its fitter. For several models:
+The verdict for every model loaded together. One model is judged the same way as several, so a model's verdict alone agrees with its verdict as part of a set:
 
 | Verdict | Meaning |
 | --- | --- |
-| `fits` | Every model's fitter reached a verdict, and on every device the summed memory is within 90% of what is free. |
-| `does-not-fit` | A fitter projects its load will not fit, or on some device the summed memory exceeds 90% of what is free. |
+| `fits` | Every model's fitter reached a verdict, and in every pool the summed memory is within 90% of what is free. |
+| `does-not-fit` | A fitter projects its load will not fit, or in some pool the summed memory exceeds 90% of what is free. |
 | `unknown` | A model got no verdict, or a device reported no free memory. |
+
+A fitter judges each device apart. The pools catch a load whose Metal GPU and CPU rows each fit but together exceed the memory they share.
 
 `does-not-fit` wins over `unknown`: when one model is `unknown` and another overflows a device, the set does not fit.
 
