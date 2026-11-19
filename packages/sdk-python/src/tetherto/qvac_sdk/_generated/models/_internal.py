@@ -433,6 +433,12 @@ class ModelFitModelResult(GeneratedBaseModel):
         LlamaFitStats | dict[str, Any],
         Field(description="The resolved load of a llama.cpp verdict. Empty otherwise."),
     ]
+    reason: Annotated[
+        str | None,
+        Field(
+            description="Why the model has no verdict. Present when `status` is `unknown`."
+        ),
+    ] = None
 
 
 class AssessModelFitResponse(GeneratedBaseModel):
@@ -8665,6 +8671,12 @@ class ModelFitProbeModel(GeneratedBaseModel):
         ModelFitProbeLlamaStats | dict[str, Any],
         Field(description="The resolved load of a llama.cpp verdict. Empty otherwise."),
     ]
+    reason: Annotated[
+        str | None,
+        Field(
+            description="Why the model has no verdict. Present when `status` is `unknown`."
+        ),
+    ] = None
 
 
 class ModelFitProbe(GeneratedBaseModel):
@@ -14561,7 +14573,7 @@ class LoadModelSrcRequestParakeetTranscriptionModelConfig(GeneratedBaseModel):
         int | None,
         Field(
             alias="streamingChunkMs",
-            description="Streaming chunk cadence in ms. Defaults to 320 for Nemotron and 2000 for existing models. Nemotron supports 80, 160, 320, 560, or 1120.",
+            description="Streaming decode window in ms. Omit to use the model default. Offline TDT push streams, including Parakeet TDT v3, default to 30000 and require at least 30000. Full TranscribePsy EU defaults to 2000. Nemotron defaults to 320 and supports 80, 160, 320, 560, or 1120.",
             gt=0,
             le=9007199254740991,
         ),
