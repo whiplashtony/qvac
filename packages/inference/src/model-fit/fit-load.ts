@@ -1,6 +1,7 @@
 import type { AbortSignal } from 'bare-abort-controller'
 
-import { runFit as runFitDefault } from '@/model-fit/run/run'
+import { ModelFitRejectedError } from '@/errors/index'
+import { runFit as runFitDefault, type FitRunResult } from '@/model-fit/run/run'
 import type { ModelFitModelResult } from '@/schemas/assess-model-fit'
 import { ModelType } from '@/schemas/index'
 import type { FitLoad } from '@/schemas/plugin'
@@ -21,8 +22,8 @@ export function unknownFit(reason: string): ModelFitModelResult {
  * The fitter's answer for one load, through the plugin of the engine that
  * would run it. An `unknown` answer always carries a reason.
  *
- * @throws The fitter's own error when it rejects the load, such as a model it
- *   cannot read or a request it refuses.
+ * @throws {ModelFitRejectedError} When the fitter rejects the load, such as a
+ *   model it cannot read or a request it refuses. The fitter's error is its cause.
  */
 export async function fitLoad(
   modelType: string,
@@ -41,10 +42,16 @@ export async function fitLoad(
   const plan = plugin.fitRequest(load)
   if ('unknown' in plan) return unknownFit(plan.unknown)
 
-  const outcome = await (options.runFit ?? runFitDefault)(
-    { addonPackage: plugin.addonPackage, request: plan.request },
-    options.signal !== undefined ? { signal: options.signal } : {}
-  )
+  let outcome: FitRunResult
+  try {
+    outcome = await (options.runFit ?? runFitDefault)(
+      { addonPackage: plugin.addonPackage, request: plan.request },
+      options.signal !== undefined ? { signal: options.signal } : {}
+    )
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error)
+    throw new ModelFitRejectedError(plugin.modelType, detail, error)
+  }
   if (outcome.status === 'unknown') return unknownFit(`${outcome.reason}: ${outcome.message}`)
 
   const { fit } = outcome
